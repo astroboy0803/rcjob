@@ -10,9 +10,8 @@
 - [ ] 建立 Google Drive 遠端與專用測試目錄後，執行雲端顯式測試，確認雙向初始化、衝突改名與提示
 
 ### P4：公開發布（須使用者明示授權）
-- [ ] 確認公司對員工參與開源專案的規定
 - [ ] 確認 Homebrew 等套件庫沒有 `rcjob` 撞名，並決定 LICENSE 的版權人名稱
-- [ ] 建立 GitHub repo 並推送，確認 CI 通過後建立 `v0.1.0` tag 與 Release
+- [ ] 確認 GitHub Actions CI 通過後建立 `v0.1.0` tag 與 Release
 
 ### 待釐清（未定案，不得直接實作）
 - 是否提供停用／啟用單一工作（例如 `rcjob disable <工作>`）
