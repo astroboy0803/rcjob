@@ -1,0 +1,27 @@
+#!/bin/sh
+# Offline stand-in for rclone, used by tests/e2e_offline.rs. Controlled by environment:
+#   FAKE_RCLONE_LOG               file that receives each argument on its own line, then --END--
+#   FAKE_RCLONE_VERSION           printed by `rclone version` (default v1.76.1)
+#   FAKE_RCLONE_EXIT_<COMMAND>    exit code for a subcommand, e.g. FAKE_RCLONE_EXIT_BISYNC=7
+#   FAKE_RCLONE_CONFLICT          bisync creates this file name inside Path1
+#   FAKE_RCLONE_WAIT              create this file, then wait; on SIGTERM log TERM and exit 143
+set -u
+if [ "$1" = version ]; then
+  echo "rclone ${FAKE_RCLONE_VERSION:-v1.76.1}"
+  echo "- os/version: fake"
+  exit 0
+fi
+log=${FAKE_RCLONE_LOG:?FAKE_RCLONE_LOG is required}
+for arg in "$@"; do printf '%s\n' "$arg" >> "$log"; done
+echo --END-- >> "$log"
+if [ -n "${FAKE_RCLONE_WAIT:-}" ]; then
+  trap 'echo TERM >> "$log"; exit 143' TERM
+  : > "$FAKE_RCLONE_WAIT"
+  while :; do sleep 0.05; done
+fi
+if [ "$1" = bisync ] && [ -n "${FAKE_RCLONE_CONFLICT:-}" ]; then
+  : > "$2/$FAKE_RCLONE_CONFLICT"
+fi
+command=$(printf '%s' "$1" | tr '[:lower:]' '[:upper:]')
+eval "code=\${FAKE_RCLONE_EXIT_$command:-0}"
+exit "$code"

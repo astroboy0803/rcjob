@@ -49,7 +49,8 @@
 
 | 名稱 | 類型 | 用途 | 對應規格 | 必要內部流程 |
 |---|---|---|---|---|
-| `rcjob [run] [-n] [-v] [--force] [JOB...]` | 命令列子命令 | 依方向同步選取的工作（未指定時全部） | `CLI-01` | 無 |
+| `rcjob [-n] [-v] [--force]` | 命令列（無子命令） | 依方向同步全部工作 | `CLI-01` | 無 |
+| `rcjob run [-n] [-v] [--force] [JOB...]` | 命令列子命令 | 依方向同步選取的工作（未指定時全部） | `CLI-01` | 無 |
 | `rcjob add LOCAL REMOTE --oneway\|--copy\|--twoway [--name NAME] [--conflict MODE] [-- RCLONE_ARGS...]` | 命令列子命令 | 新增工作 | `CLI-02` | 無 |
 | `rcjob list [--format text\|json]`（別名 `ls`） | 命令列子命令 | 列出工作 | `CLI-03` | 無 |
 | `rcjob remove JOB`（別名 `rm`） | 命令列子命令 | 移除工作 | `CLI-04` | 無 |
@@ -60,15 +61,15 @@
 | `run(args, env, backend, out, err) -> i32` | 公開函式 | 測試與入口共用的執行函式 | `CLI-01`–`CLI-09` | 無 |
 | `Env`、`Backend`、`SystemBackend` | 型別、trait | 環境快照與 rclone 建立方式（測試接點） | `CLI-06` | 無 |
 
-### `rcjob [run] [-n|--dry-run] [-v|--verbose] [--force] [JOB...]`
+### `rcjob [-n] [-v] [--force]`、`rcjob run [-n|--dry-run] [-v|--verbose] [--force] [JOB...]`
 
-未指定子命令時等同 `run`。
+未指定子命令時同步全部工作，且不接受 JOB；選取部分工作必須使用 `run`，使工作名稱不會與子命令混淆。
 
 #### 輸入
 
 | 名稱 | 型別 | 必要性 | 預設值 | 限制與說明 |
 |---|---|---|---|---|
-| `JOB` | 字串，可多個 | 選填 | 全部工作 | 依 `CFG-06` 選取；重複的工作只執行一次，依第一次出現的順序 |
+| `JOB` | 字串，可多個，只用於 `run` | 選填 | 全部工作 | 依 `CFG-06` 選取；重複的工作只執行一次，依第一次出現的順序 |
 | `-n`、`--dry-run` | 旗標 | 選填 | 否 | 試跑（`RUN-06`） |
 | `-v`、`--verbose` | 旗標 | 選填 | 否 | 傳 `-v` 給 rclone |
 | `--force` | 旗標 | 選填 | 否 | 略過單向來源為空的檢查（`RUN-03`） |
@@ -149,6 +150,8 @@ pub trait Backend {
 - 依 `CLI-06` 載入設定；沒有任何工作時印出 `No jobs yet. Add one with: rcjob add LOCAL REMOTE --oneway|--copy|--twoway` 並以 `0` 結束，不取得鎖、不尋找 rclone。
 - 依序：取得鎖（`CLI-07`）→ 重新載入設定 → 依 `CFG-06` 選取工作 → 尋找 rclone 並執行 `version`（`CLI-06`）→ 以 `parse_version` 解析 → 呼叫 `run_jobs`（[runner](../runner/spec.md)）。
 - 結果：`Summary.interrupted` 為真 → `130`；有失敗或跳過 → `1`；否則 `0`。
+- `-n`、`-v`、`--force` 寫在其他子命令之前（例如 `rcjob -n list`）時，印出 `rcjob: --dry-run, --verbose and --force go after the subcommand, e.g. rcjob run --dry-run JOB` 並以 `2` 結束。
+- `--config`、`--rclone` 可寫在子命令之前或之後。
 
 失敗或禁止行為：
 
@@ -158,7 +161,7 @@ pub trait Backend {
 
 行為規則（依序檢查，第一個失敗即結束）：
 
-1. 方向旗標恰好一個、`--conflict` 只搭配 `--twoway`（解析錯誤，`2`）。
+1. 方向旗標恰好一個（解析錯誤，`2`）；`--conflict` 只搭配 `--twoway`，否則印出 `rcjob: --conflict only applies to --twoway jobs` 並以 `2` 結束。
 2. `LOCAL` 不可看起來像遠端（`looks_like_remote`），否則印出 `rcjob: LOCAL comes first: <值> looks like a remote` 並以 `2` 結束。
 3. `LOCAL` 依 `normalize_local` 正規化後必須是已存在的目錄，否則 `2`。
 4. `REMOTE` 經 `clean_remote` 後不可為空，否則 `2`。
@@ -171,8 +174,8 @@ pub trait Backend {
 
 - `REMOTE` 不含 `name:` 前綴時，標準錯誤先印出 `warning: <遠端> has no "name:" prefix, so rclone treats it as a local path.`（不阻止新增）。
 - 成功時標準輸出印出 `added <名稱>  <模式>  <顯示路徑> -> <遠端>`，接著：
-  - `oneway`：`Files in <遠端> that are not in <顯示路徑> will be deleted on each run. Preview with: rcjob --dry-run <名稱>`
-  - `twoway`：`The first run builds a baseline with bisync --resync (the newer copy wins where both sides differ). Preview with: rcjob --dry-run <名稱>`
+  - `oneway`：`Files in <遠端> that are not in <顯示路徑> will be deleted on each run. Preview with: rcjob run --dry-run <名稱>`
+  - `twoway`：`The first run builds a baseline with bisync --resync (the newer copy wins where both sides differ). Preview with: rcjob run --dry-run <名稱>`
   - `copy`：不另外印出。
 
 失敗或禁止行為：

@@ -120,7 +120,7 @@
 
 #### Given
 
-- 未初始化的 `twoway` 工作；分別讓 `mkdir` 回傳 1、bisync 回傳 2、設定檔路徑的父目錄為一般檔案（儲存必定失敗）。
+- 未初始化的 `twoway` 工作；分別讓 `mkdir` 回傳 1、被訊號終止、無法啟動，bisync 回傳 2，以及設定檔路徑的父目錄為一般檔案（儲存必定失敗）。
 
 #### When
 
@@ -128,7 +128,7 @@
 
 #### Then
 
-- `mkdir` 失敗：印出 `FAILED: could not create ...`，未呼叫 bisync；bisync 失敗：`initialized` 仍為 `false`；儲存失敗：工作計為失敗並印出 `FAILED: sync succeeded but saving ...`。
+- `mkdir` 失敗：依情況印出 `FAILED: could not create ... (rclone exited with code 1).`、`... (rclone was terminated by a signal).` 或 `FAILED: <錯誤訊息>`，未呼叫 bisync；bisync 失敗：`initialized` 仍為 `false`；儲存失敗：工作計為失敗並印出 `FAILED: sync succeeded but saving ...`。
 
 ### RUN-T07：試跑不改變狀態
 
@@ -190,7 +190,7 @@
 
 #### Then
 
-- 分別印出 `FAILED: rclone exited with code 7.`（不提示 reset）、同訊息加上 `hint: ... rcjob reset <名稱> && rcjob --dry-run <名稱>`、`FAILED: rclone was terminated by a signal.`、`FAILED: <錯誤訊息>`；全部計為失敗。
+- 分別印出 `FAILED: rclone exited with code 7.`（不提示 reset）、同訊息加上 `hint: ... rcjob reset <名稱> && rcjob run --dry-run <名稱>`、`FAILED: rclone was terminated by a signal.`、`FAILED: <錯誤訊息>`；全部計為失敗。
 
 ### RUN-T10：中斷後不再開始新的工作
 

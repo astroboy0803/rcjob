@@ -98,7 +98,7 @@ rcjob add ~/Pictures gdrive:Pictures --copy -- --exclude ".DS_Store" --bwlimit 4
 - **第一次執行**：rcjob 先以 `rclone mkdir` 建立遠端目錄，再以 `bisync --resync --resync-mode newer` 建立基準；兩邊都有但內容不同的檔案，保留較新的一份。成功後 `list` 的狀態變成 `ready`，之後不再帶 `--resync`。試跑不會改變狀態。
 - **衝突**：兩次同步之間兩邊都改了同一個檔案時，預設兩份都保留，分別改名為 `檔名.conflict1`（本機版）與 `檔名.conflict2`（遠端版）。rcjob 會在同步後列出這些檔案：保留要的那份並改回原名、刪除另一份，下次同步就會傳到另一邊。
 - **自動挑選**：新增工作時用 `--conflict newer`（或 `older`、`larger`、`smaller`、`path1` 本機勝、`path2` 遠端勝），勝出的一份保留原名，另一份仍以 `.conflictN` 保留，不會被刪除。
-- **需要重新建立基準**：rclone 回報嚴重錯誤（結束碼 7）時，rcjob 會提示：先確認兩邊內容，再執行 `rcjob reset <名稱>` 與 `rcjob --dry-run <名稱>` 檢查後同步。
+- **需要重新建立基準**：rclone 回報嚴重錯誤（結束碼 7）時，rcjob 會提示：先確認兩邊內容，再執行 `rcjob reset <名稱>` 與 `rcjob run --dry-run <名稱>` 檢查後同步。
 - **鎖檔殘留**：rclone 被強制結束時，可能在 `~/Library/Caches/rclone/bisync/` 留下 `.lck` 鎖檔，擋住同一組路徑的後續同步；依 rclone 訊息確認沒有其他同步在執行後刪除該檔案。
 
 ### 安全機制

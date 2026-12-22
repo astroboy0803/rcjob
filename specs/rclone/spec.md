@@ -52,7 +52,7 @@
 | `build_args(job, flags)` | 函式 | 組出工作的 rclone 參數 | `RCL-01` | 無 |
 | `mkdir_args(remote)` | 函式 | 組出建立遠端目錄的參數 | `RCL-02` | 無 |
 | `Version`、`parse_version(text)`、`MIN_BISYNC` | 型別、函式、常數 | 版本解析與雙向最低版本 | `RCL-03` | 無 |
-| `command_line(program, args)` | 函式 | 可貼上 shell 的指令字串 | `RCL-04` | 無 |
+| `command_line(program, args)`、`shell_quote(arg)` | 函式 | 可貼上 shell 的指令字串與單一參數 | `RCL-04` | 無 |
 | `Rclone` | trait | 執行 rclone 的抽象介面（測試接點） | `RCL-05`、`RCL-06` | 無 |
 | `SystemRclone` | 型別 | 呼叫真實 rclone 的 `Rclone` 實作 | `RCL-05`、`RCL-06`、`RCL-07` | 子程序等待與訊號轉送 |
 | `install_signal_handlers()` | 函式 | 安裝 `SIGINT`／`SIGTERM` 處理函式 | `RCL-07` | 無 |

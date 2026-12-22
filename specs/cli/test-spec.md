@@ -248,7 +248,7 @@
 
 #### When
 
-- 分別執行 `list`、`add`、`rcjob`。
+- 分別執行 `list`、在唯讀目錄執行 `add`、以 `--config` 指向一般檔案之下的路徑執行 `add`。
 
 #### Then
 
@@ -268,11 +268,11 @@
 
 #### When
 
-- 執行 `--help`、`add --help`、`--version`、`-V`、`frobnicate --x`、`list --format yaml`。
+- 執行 `--help`、`add --help`、`--version`、`-V`、`frobnicate --x`、`list --format yaml`、`notes`（不是子命令）、`-n list`；另以 `--config <路徑> list` 與 `list --config <路徑>` 執行。
 
 #### Then
 
-- 說明與版本以 `0` 結束並印在標準輸出（版本為 `rcjob <套件版本>`）；解析錯誤以 `2` 結束並印在標準錯誤；暫存目錄中沒有建立任何檔案。
+- 說明與版本以 `0` 結束並印在標準輸出（版本為 `rcjob <套件版本>`）；解析錯誤與 `notes` 以 `2` 結束並印在標準錯誤；`-n list` 以 `2` 結束並印出 `rcjob: --dry-run, --verbose and --force go after the subcommand, ...`；`--config` 寫在子命令前後都以 `0` 結束；暫存目錄中沒有建立任何檔案。
 
 ### CLI-T14：程式入口以結束碼回傳結果
 
@@ -332,5 +332,5 @@
 | CLI-T10 | `src/cli/test.rs`／`cli::test::config_and_rclone_locations_follow_precedence` | 單元 | 預設 | 合成 `Env` 與 `PATH` | `cli::run` | 設定路徑、程式路徑、錯誤 | 刪除暫存目錄 |
 | CLI-T11 | `src/cli/test.rs`／`cli::test::commands_fail_fast_when_locked` | 單元 | 預設 | 預先持有鎖 | `cli::run` | 結束碼 4、設定不變 | 刪除暫存目錄 |
 | CLI-T12 | `src/cli/test.rs`／`cli::test::config_and_io_errors_map_to_exit_codes` | 單元 | 預設 | 不合法設定、唯讀目錄、檔案擋住路徑 | `cli::run` | 結束碼 5、1 | 恢復權限並刪除 |
-| CLI-T13 | `src/cli/test.rs`／`cli::test::help_version_and_parse_errors` | 單元 | 預設 | 空暫存目錄 | `cli::run` | 結束碼、輸出位置、無檔案 | 刪除暫存目錄 |
+| CLI-T13 | `src/cli/test.rs`／`cli::test::help_version_and_parse_errors`、`cli::test::global_flags_go_anywhere_and_run_flags_need_run` | 單元 | 預設 | 空暫存目錄 | `cli::run` | 結束碼、輸出位置、無檔案 | 刪除暫存目錄 |
 | CLI-T14 | `src/main/test.rs`／`test::main_returns_cli_exit_codes` | 單元 | 預設 | 假 Backend | `run_main_with` | 結束碼 | 無 |

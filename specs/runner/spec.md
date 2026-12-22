@@ -23,7 +23,7 @@
 
 | 使用者或呼叫端 | 使用時機 | 要完成的結果 |
 |---|---|---|
-| cli | `rcjob`、`rcjob run`、`rcjob --dry-run` | 依序執行選取的工作並取得摘要 |
+| cli | `rcjob`、`rcjob --dry-run`、`rcjob run [JOB...]` | 依序執行選取的工作並取得摘要 |
 
 ## 依賴與前置條件
 
@@ -127,7 +127,7 @@
 
 行為規則：
 
-- 先執行 `mkdir_args(remote)`（`RCL-02`）；結束碼非 0 時該工作失敗，標準錯誤印出 `FAILED: could not create <遠端> (rclone exited with code <碼>).`，不執行 bisync。
+- 先執行 `mkdir_args(remote)`（`RCL-02`）；失敗時該工作失敗且不執行 bisync，標準錯誤依情況印出 `FAILED: could not create <遠端> (rclone exited with code <碼>).`、`FAILED: could not create <遠端> (rclone was terminated by a signal).` 或無法啟動時的 `FAILED: <錯誤訊息>`。
 - 再執行 `build_args`（含 `--resync --resync-mode newer`）。
 - bisync 成功後把該工作的 `initialized` 設為 `true` 並儲存設定，標準輸出印出 `Baseline created; later runs of <名稱> sync changes in both directions.`。
 
@@ -167,7 +167,7 @@
 - rclone 結束碼非 0：該工作失敗，標準錯誤印出 `FAILED: rclone exited with code <碼>.`。
 - rclone 被訊號終止：該工作失敗，標準錯誤印出 `FAILED: rclone was terminated by a signal.`。
 - 無法啟動 rclone：該工作失敗，標準錯誤印出 `FAILED: <錯誤訊息>`。
-- 雙向工作的 bisync 結束碼為 `7` 時，另印出 `hint: bisync needs a fresh baseline. Check both sides, then run: rcjob reset <名稱> && rcjob --dry-run <名稱>`。
+- 雙向工作的 bisync 結束碼為 `7` 時，另印出 `hint: bisync needs a fresh baseline. Check both sides, then run: rcjob reset <名稱> && rcjob run --dry-run <名稱>`。
 
 #### RUN-09：中斷後停止
 
