@@ -73,13 +73,13 @@ config: ~/.config/rcjob/config.json
 |---|---|
 | `rcjob add LOCAL REMOTE --oneway\|--copy\|--twoway [--name NAME] [--conflict MODE] [-- RCLONE_ARGS...]` | 新增工作；名稱預設取目錄名稱 |
 | `rcjob list [--format text\|json]` | 列出工作（別名 `ls`） |
-| `rcjob` 或 `rcjob run [JOB...]` | 同步全部或指定的工作 |
+| `rcjob`、`rcjob run [JOB...]` | 同步全部工作；指定工作時須使用 `run` |
 | `rcjob remove JOB` | 移除工作，不動任何檔案（別名 `rm`） |
 | `rcjob reset JOB` | 讓雙向工作下次重新建立基準（`--resync`） |
 
 `JOB` 可以是名稱、`list` 顯示的編號、本機路徑或遠端。
 
-同步旗標：`-n`／`--dry-run` 試跑、`-v`／`--verbose` 讓 rclone 輸出詳細訊息、`--force` 允許單向同步空的來源目錄。
+同步旗標：`-n`／`--dry-run` 試跑、`-v`／`--verbose` 讓 rclone 輸出詳細訊息、`--force` 允許單向同步空的來源目錄。旗標可直接接在 `rcjob` 後（`rcjob -n`），或寫在 `run` 之後（`rcjob run -n notes`）；不可寫在其他子命令前面。
 
 全域旗標：`--config PATH` 指定設定檔、`--rclone PATH` 指定 rclone 執行檔。
 
