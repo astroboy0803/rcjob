@@ -52,4 +52,4 @@ rclone 本身符合「輕量、不常駐」，但它的 `rclone.conf` 只記錄�
 | **P1：核心模組 BDD／TDD 實作** | 實作 `tools`、`config`、`rclone`、`runner`、`cli`、`main`，離線整合測試與 GitHub Actions 設定 | `cargo test --locked` 全部通過，Clippy 與 rustfmt 無警告 |
 | **P2：Coverage Gate 與索引** | `coverage-run`、`coverage-gate`、`config/coverage.toml`，同步 `specs/index.md` SHA-256 | 逐檔 Line coverage ≥ 90% 且 gate 回傳 0 |
 | **P3：真實 rclone 顯式驗收** | 經使用者授權安裝 rclone，以本機路徑及專用 Google Drive 測試目錄執行 `#[ignore]` 顯式測試 | 三種方向、試跑、雙向初始化與衝突提示實測通過 |
-| **P4：公開發布** | 推送至公開 GitHub repo（使用者已確認公開），確認 CI 通過後建立 `v0.1.0` Release，視需要加入 Homebrew tap | CI 通過且 Release 經使用者授權建立 |
+| **P4：公開發布** | 推送至公開 GitHub repo（使用者已確認公開），確認 CI 通過後建立 `v0.1.0` Release，並在 homebrew-tap 加入使用預編譯執行檔的 Formula（僅 Apple Silicon macOS） | CI 通過、Release 經使用者授權建立、Formula 通過 `brew style` |

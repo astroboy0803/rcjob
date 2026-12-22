@@ -24,10 +24,30 @@
   rclone config        # 建立遠端，例如名為 gdrive 的 Google Drive
   ```
 
+### Homebrew（Apple Silicon macOS）
+
+透過第三方 tap [astroboy0803/homebrew-tap](https://github.com/astroboy0803/homebrew-tap) 安裝預編譯執行檔，會一併安裝 rclone：
+
+```bash
+brew tap astroboy0803/tap
+# 請先檢視 Formula/rcjob.rb，確認下載來源與 SHA-256
+brew trust --formula astroboy0803/tap/rcjob
+brew install astroboy0803/tap/rcjob
+```
+
+### 下載執行檔
+
+從 [GitHub Releases](https://github.com/astroboy0803/rcjob/releases) 下載 `rcjob-darwin-arm64` 或 `rcjob-linux-arm64`，以同名的 `.sha256` 核對後放到 `PATH` 中：
+
+```bash
+shasum -a 256 -c rcjob-darwin-arm64.sha256
+install -m 755 rcjob-darwin-arm64 ~/.local/bin/rcjob
+```
+
 ### 從原始碼建置
 
 ```bash
-git clone <repo-url> rcjob
+git clone https://github.com/astroboy0803/rcjob.git rcjob
 cd rcjob
 cargo build --locked --release
 install -m 755 target/release/rcjob ~/.local/bin/rcjob
@@ -151,6 +171,8 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo run --locked --bin coverage-run                # 產生 coverage 報告（需相符版本的 LLVM 工具）
 cargo run --locked --bin coverage-gate               # 逐檔 90% 門檻
 ```
+
+發布新版：更新 `Cargo.toml` 的 `version` 並確認 CI 通過後，推送 `v<版本>` tag；`release.yml` 會建立 Release 並上傳執行檔與 `.sha256`。之後把 homebrew-tap 的 `Formula/rcjob.rb` 更新為新的下載網址、`version` 與 `rcjob-darwin-arm64.sha256` 的值。
 
 ## 專案文件入口
 
